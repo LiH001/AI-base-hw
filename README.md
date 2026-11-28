@@ -82,11 +82,20 @@ RESUME=true
 
 ---
 
-## 四、从零部署与启动步骤
+## 四、从零部署与启动步骤（支持一键自动化安装）
 
-### 第一步：拉取参考项目并应用本仓库改造补丁
-前置环境要求：**Python 3.11**、**Node.js (v18+)**、**Java 17**。
+前置基础环境要求（需提前安装并加入环境变量）：**Git**、**Python 3.10/3.11**、**Node.js (v18+)**、**Java 17**（Minecraft 1.19 必需）。
 
+### 方式一：Windows 一键全自动部署（推荐给同学直接上手）
+1. 克隆本仓库后，直接**双击运行根目录下的 [`setup.bat`](setup.bat)**：
+   - 脚本会自动检测系统环境，自动拉取官方 `Voyager` 并应用 `patches/voyager_deepseek.patch`；
+   - 自动使用国内清华源安装 Python 虚拟环境及依赖，自动安装 Node.js Mineflayer 依赖，并自动生成 `.env` 文件！
+2. 打开生成的 `.env` 文件，填入你的 `DEEPSEEK_API_KEY`。
+3. 双击 **`HMCL-3.17.2.exe`** 启动游戏 `1.19-Fabric`（首次启动 HMCL 会自动补全原版游戏资源，全部 5+1 必备模组已预置妥当）。
+4. 进单人世界按 `Esc` $\to$ **“对局域网开放”**（允许作弊：**开启**），将左下角的 5 位端口号填入 `.env` 的 `MC_PORT`，并在游戏内按一次 **`F3 + P`**。
+5. 直接**双击 [`start_demo.bat`](start_demo.bat)** 即可体验点播高难任务演示，或**双击 [`start_train.bat`](start_train.bat)** 体验从零自主训练！
+
+### 方式二：手动命令行部署
 ```powershell
 # 1. 克隆本仓库
 git clone https://github.com/LiH001/AI-base-hw.git
