@@ -86,7 +86,7 @@ RESUME=true
 
 前置基础环境要求（需提前安装并加入环境变量）：**Git**、**Python 3.10/3.11**、**Node.js (v18+)**、**Java 17**（Minecraft 1.19 必需）。
 
-### 方式一：Windows 一键全自动部署（推荐给同学直接上手）
+### 方式一：Windows 一键全自动部署
 1. 克隆本仓库后，直接**双击运行根目录下的 [`setup.bat`](setup.bat)**：
    - 脚本会自动检测系统环境，自动拉取官方 `Voyager` 并应用 `patches/voyager_deepseek.patch`；
    - 自动使用国内清华源安装 Python 虚拟环境及依赖，自动安装 Node.js Mineflayer 依赖，并自动生成 `.env` 文件！
