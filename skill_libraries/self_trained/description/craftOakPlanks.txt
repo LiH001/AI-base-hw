@@ -1,0 +1,3 @@
+async function craftOakPlanks(bot) {
+  // Crafts 4 oak planks from available oak logs in the bot's inventory.
+}

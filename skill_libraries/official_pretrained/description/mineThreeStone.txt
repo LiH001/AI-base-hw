@@ -1,0 +1,3 @@
+async function mineThreeStone(bot) {
+    // The function is about mining three stone blocks, ensuring a pickaxe is available first. It checks the inventory for any type of pickaxe and, if none is found, gathers wood to craft a wooden pickaxe, including making planks and sticks and using a crafting table. It then searches for nearby stone within 32 blocks and, if none is found, explores downward until stone is located. Once stone is found, it mines three stone blocks. Finally, it reports the resulting cobblestone count.
+}

@@ -1,0 +1,3 @@
+async function craftWoodenPickaxe(bot) {
+  // Places crafting table and crafts 1 wooden pickaxe using planks and sticks.
+}

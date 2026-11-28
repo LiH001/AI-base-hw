@@ -1,0 +1,18 @@
+{
+  "mineOneWoodLog": {
+    "code": "async function mineOneWoodLog(bot) {\n  const logBlock = await exploreUntil(bot, new Vec3(1, 0, 1), 60, () => {\n    return bot.findBlock({\n      matching: block => block.name.endsWith(\"_log\"),\n      maxDistance: 32\n    });\n  });\n  if (!logBlock) {\n    bot.chat(\"No log found nearby.\");\n    return;\n  }\n  await mineBlock(bot, logBlock.name, 1);\n  bot.chat(\"Successfully mined 1 wood log.\");\n}",
+    "description": "async function mineOneWoodLog(bot) {\n  // Explores the nearby environment to find any type of wood log, mines 1 log, and reports completion.\n}"
+  },
+  "craftOakPlanks": {
+    "code": "async function craftOakPlanks(bot) {\n  const logCount = bot.inventory.count(mcData.itemsByName.oak_log.id);\n  if (logCount < 1) {\n    bot.chat(\"Need at least 1 oak log to craft planks.\");\n    return;\n  }\n  await craftItem(bot, \"oak_planks\", 1);\n  bot.chat(\"Successfully crafted 4 oak planks.\");\n}",
+    "description": "async function craftOakPlanks(bot) {\n  // Crafts 4 oak planks from available oak logs in the bot's inventory.\n}"
+  },
+  "craftCraftingTable": {
+    "code": "async function craftCraftingTable(bot) {\n  const planksCount = bot.inventory.count(mcData.itemsByName.oak_planks.id);\n  if (planksCount < 4) {\n    await craftOakPlanks(bot);\n  }\n  await craftItem(bot, \"crafting_table\", 1);\n  bot.chat(\"Successfully crafted 1 crafting table.\");\n}",
+    "description": "async function craftCraftingTable(bot) {\n  // Checks for oak planks and crafts 1 crafting table.\n}"
+  },
+  "craftWoodenPickaxe": {
+    "code": "async function craftWoodenPickaxe(bot) {\n  const table = bot.inventory.findInventoryItem(mcData.itemsByName.crafting_table.id);\n  if (!table) {\n    await craftCraftingTable(bot);\n  }\n  const pos = bot.entity.position.offset(1, 0, 0);\n  await placeItem(bot, \"crafting_table\", pos);\n  await craftItem(bot, \"wooden_pickaxe\", 1);\n  bot.chat(\"Successfully crafted 1 wooden pickaxe.\");\n}",
+    "description": "async function craftWoodenPickaxe(bot) {\n  // Places crafting table and crafts 1 wooden pickaxe using planks and sticks.\n}"
+  }
+}

@@ -1,0 +1,3 @@
+async function mineOneWoodLog(bot) {
+  // Explores the nearby environment to find any type of wood log, mines 1 log, and reports completion.
+}

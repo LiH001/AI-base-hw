@@ -1,0 +1,15 @@
+python-dotenv
+tqdm
+requests
+psutil
+gymnasium
+javascript
+openai
+tiktoken
+chardet
+langchain
+langchain-openai
+langchain-community
+chromadb
+sentence-transformers
+minecraft_launcher_lib
