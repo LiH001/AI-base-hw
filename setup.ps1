@@ -1,6 +1,6 @@
 ﻿# ==============================================================================
 # Voyager (DeepSeek 适配版) 一键自动化环境部署脚本
-# 适用对象：从 GitHub 克隆本项目后需要快速复现的同学
+# 兼容两种方式：1. GitHub git clone 后从零安装  2. GitHub Release 压缩包解压后快速配置
 # ==============================================================================
 
 $ErrorActionPreference = "Stop"
@@ -14,11 +14,13 @@ Write-Host "========================================================" -Foregroun
 Write-Host "`n[1/5] 正在检查系统基础环境..." -ForegroundColor Yellow
 
 $missing = @()
-if (-not (Get-Command git -ErrorAction SilentlyContinue)) { $missing += "Git (https://git-scm.com/)" }
 if (-not (Get-Command python -ErrorAction SilentlyContinue)) { $missing += "Python 3.10/3.11 (https://www.python.org/)" }
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) { $missing += "Node.js v18+ (https://nodejs.org/)" }
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) { $missing += "npm (随 Node.js 自动安装)" }
 if (-not (Get-Command java -ErrorAction SilentlyContinue)) { $missing += "Java 17 (运行 Minecraft 1.19 必需: https://adoptium.net/)" }
+if (-not (Test-Path "Voyager") -and -not (Get-Command git -ErrorAction SilentlyContinue)) {
+    $missing += "Git (https://git-scm.com/)"
+}
 
 if ($missing.Count -gt 0) {
     Write-Host "`n[错误] 检测到以下必需软件尚未安装或未加入环境变量 PATH：" -ForegroundColor Red
@@ -27,9 +29,9 @@ if ($missing.Count -gt 0) {
     exit 1
 }
 
-Write-Host "  ✓ Git / Python / Node.js / Java 检查全部通过！" -ForegroundColor Green
+Write-Host "  ✓ Python / Node.js / Java 检查全部通过！" -ForegroundColor Green
 
-# 2. 克隆官方 Voyager 并锁定兼容 commit，应用本仓库改造补丁
+# 2. 准备 Voyager 核心代码
 Write-Host "`n[2/5] 正在准备 Voyager 核心代码..." -ForegroundColor Yellow
 if (-not (Test-Path "Voyager")) {
     Write-Host "  正在从 GitHub 克隆 MineDojo/Voyager 官方仓库..."
@@ -38,40 +40,50 @@ if (-not (Test-Path "Voyager")) {
         Write-Host "[错误] 克隆 Voyager 失败，请检查网络连接！" -ForegroundColor Red
         exit 1
     }
+    Push-Location Voyager
+    git checkout 55e45a880755d0c8c66ca7fb5fe7962ac8974f89
+    git apply --ignore-space-change --ignore-whitespace ../patches/voyager_deepseek.patch
+    if ($LASTEXITCODE -ne 0) {
+        Pop-Location
+        Write-Host "[错误] 补丁应用失败！" -ForegroundColor Red
+        exit 1
+    }
+    Pop-Location
+    Write-Host "  ✓ 克隆并应用适配补丁成功！" -ForegroundColor Green
 } else {
-    Write-Host "  检测到 Voyager 目录已存在，准备校验并应用补丁。"
+    if (Test-Path "Voyager\.git") {
+        $dirty = git -C Voyager status --porcelain
+        if (-not $dirty) {
+            Write-Host "  检测到未修改的 Voyager 仓库，正在应用 DeepSeek 适配补丁..."
+            Push-Location Voyager
+            git checkout 55e45a880755d0c8c66ca7fb5fe7962ac8974f89
+            git apply --ignore-space-change --ignore-whitespace ../patches/voyager_deepseek.patch
+            Pop-Location
+        } else {
+            Write-Host "  ✓ 检测到已适配的 Voyager 目录，跳过补丁应用。" -ForegroundColor Green
+        }
+    } else {
+        Write-Host "  ✓ 检测到预置的 Voyager 核心代码 (Release 模式)，跳过克隆与补丁。" -ForegroundColor Green
+    }
 }
-
-Write-Host "  正在锁定兼容提交并应用 DeepSeek 适配补丁 (patches/voyager_deepseek.patch)..."
-Push-Location Voyager
-git checkout -- .
-git checkout 55e45a880755d0c8c66ca7fb5fe7962ac8974f89
-if ($LASTEXITCODE -ne 0) {
-    Pop-Location
-    Write-Host "[错误] 切换 Voyager 基础 commit 失败！" -ForegroundColor Red
-    exit 1
-}
-git apply --ignore-space-change --ignore-whitespace ../patches/voyager_deepseek.patch
-if ($LASTEXITCODE -ne 0) {
-    Pop-Location
-    Write-Host "[错误] 补丁应用失败！请检查 patches/voyager_deepseek.patch。" -ForegroundColor Red
-    exit 1
-}
-Write-Host "  ✓ 适配补丁应用成功！" -ForegroundColor Green
 
 # 3. 安装 Node.js (Mineflayer) 依赖
-Write-Host "`n[3/5] 正在安装 Mineflayer Node.js 依赖 (使用国内淘宝镜像加速)..." -ForegroundColor Yellow
-Push-Location "voyager/env/mineflayer"
-npm install --registry=https://registry.npmmirror.com
-if ($LASTEXITCODE -ne 0) {
+Write-Host "`n[3/5] 正在检查 Mineflayer Node.js 依赖..." -ForegroundColor Yellow
+$nodeModulesPath = "Voyager\voyager\env\mineflayer\node_modules"
+if (-not (Test-Path $nodeModulesPath)) {
+    Write-Host "  正在安装 Node.js 依赖 (使用国内淘宝镜像加速)..."
+    Push-Location "Voyager\voyager\env\mineflayer"
+    npm install --registry=https://registry.npmmirror.com
+    if ($LASTEXITCODE -ne 0) {
+        Pop-Location
+        Write-Host "[错误] npm install 失败，请检查网络或 Node.js 环境！" -ForegroundColor Red
+        exit 1
+    }
     Pop-Location
-    Pop-Location
-    Write-Host "[错误] npm install 失败，请检查网络或 Node.js 环境！" -ForegroundColor Red
-    exit 1
+    Write-Host "  ✓ Node.js 依赖安装完成！" -ForegroundColor Green
+} else {
+    Write-Host "  ✓ 检测到 node_modules 已存在，跳过安装！" -ForegroundColor Green
 }
-Pop-Location
-Pop-Location
-Write-Host "  ✓ Node.js 依赖安装完成！" -ForegroundColor Green
 
 # 4. 创建 Python 虚拟环境并安装依赖
 Write-Host "`n[4/5] 正在创建 Python 虚拟环境 (venv) 并安装依赖 (清华源加速)..." -ForegroundColor Yellow

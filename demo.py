@@ -17,6 +17,10 @@ except ValueError:
     print(f"\033[31m[错误] .env 文件中的 MC_PORT 必须是纯数字端口号，当前值为: {mc_port_str}\033[0m")
     sys.exit(1)
 
+if not api_key or api_key == "your_deepseek_api_key_here":
+    print("\033[31m[提示] 请先在 .env 文件中填入您的真实 DEEPSEEK_API_KEY！\033[0m")
+    sys.exit(1)
+
 MENU = f"""\033[36m
 ================================================================================
             Voyager (DeepSeek 驱动) 顶会级具身智能大作业实机演示台
