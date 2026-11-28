@@ -84,7 +84,16 @@ RESUME=true
 
 ## 四、从零部署与启动步骤（支持一键自动化安装）
 
-前置基础环境要求（需提前安装并加入环境变量）：**Git**、**Python 3.10/3.11**、**Node.js (v18+)**、**Java 17**（Minecraft 1.19 必需）。
+前置基础环境要求（需提前安装并加入环境变量）：**Git**（若使用 Release 完整包则可免装 Git）、**Python 3.10/3.11**、**Node.js (v18+)**、**Java 17**（Minecraft 1.19 必需）。
+
+### 方式零：直接下载 GitHub Releases 开箱即用完整包（最稳妥推荐）
+1. 前往本仓库右侧 **[Releases 页面](https://github.com/LiH001/AI-base-hw/releases)** 下载最新发布的 `Voyager-DeepSeek-FullEnv-v1.0.zip` 并解压到任意英文或中文路径。
+   - **压缩包已预置内容**：完整 Minecraft 1.19-Fabric 客户端与原版资源（无需重新下载 500MB+ 素材）、6 个必备 Mod、测试存档、已打好补丁的 `Voyager` 源码、已安装好的 `node_modules`（无需 `npm install`），以及全部技能向量库。
+   - **关于为何不包含 `venv` 与 `.env`**：
+     1. **隐私安全**：不包含 `.env`，防止作者个人 `DEEPSEEK_API_KEY` 泄露；
+     2. **Python `venv` 跨电脑不可直接迁移**：Python 虚拟环境内部会硬编码本机路径（如 `pyvenv.cfg` 与 `Scripts/*.exe` 的绝对路径），且体积达 1.2 GB（打包会导致压缩包逼近 GitHub Release 单文件 2 GB 限制），直接拷贝到他人电脑会报错失效。
+2. 解压后只需**双击 [`setup.bat`](setup.bat)**：脚本会自动跳过克隆、打补丁与 `npm install`，仅用约 1 分钟在您本机创建适配当前路径的 `venv` 并安装 Python 依赖，同时自动生成 `.env`！
+3. 按下方步骤打开 `.env` 填入你的 `DEEPSEEK_API_KEY`，启动 `HMCL-3.17.2.exe` 即可运行！
 
 ### 方式一：Windows 一键全自动部署
 1. 克隆本仓库后，直接**双击运行根目录下的 [`setup.bat`](setup.bat)**：
