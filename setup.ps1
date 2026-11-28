@@ -4,6 +4,8 @@
 # ==============================================================================
 
 $ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot
+
 Write-Host "========================================================" -ForegroundColor Cyan
 Write-Host "   Voyager (DeepSeek 版) 一键环境初始化脚本" -ForegroundColor Cyan
 Write-Host "========================================================" -ForegroundColor Cyan
@@ -27,7 +29,7 @@ if ($missing.Count -gt 0) {
 
 Write-Host "  ✓ Git / Python / Node.js / Java 检查全部通过！" -ForegroundColor Green
 
-# 2. 克隆官方 Voyager 并应用本仓库改造补丁
+# 2. 克隆官方 Voyager 并锁定兼容 commit，应用本仓库改造补丁
 Write-Host "`n[2/5] 正在准备 Voyager 核心代码..." -ForegroundColor Yellow
 if (-not (Test-Path "Voyager")) {
     Write-Host "  正在从 GitHub 克隆 MineDojo/Voyager 官方仓库..."
@@ -37,35 +39,57 @@ if (-not (Test-Path "Voyager")) {
         exit 1
     }
 } else {
-    Write-Host "  检测到 Voyager 目录已存在，跳过克隆。"
+    Write-Host "  检测到 Voyager 目录已存在，准备校验并应用补丁。"
 }
 
-Write-Host "  正在应用 DeepSeek 与本地向量库适配补丁 (patches/voyager_deepseek.patch)..."
+Write-Host "  正在锁定兼容提交并应用 DeepSeek 适配补丁 (patches/voyager_deepseek.patch)..."
 Push-Location Voyager
 git checkout -- .
+git checkout 55e45a880755d0c8c66ca7fb5fe7962ac8974f89
+if ($LASTEXITCODE -ne 0) {
+    Pop-Location
+    Write-Host "[错误] 切换 Voyager 基础 commit 失败！" -ForegroundColor Red
+    exit 1
+}
 git apply --ignore-space-change --ignore-whitespace ../patches/voyager_deepseek.patch
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "[警告] 补丁应用出现异常，请检查 Voyager 目录状态。" -ForegroundColor Red
-} else {
-    Write-Host "  ✓ 适配补丁应用成功！" -ForegroundColor Green
+    Pop-Location
+    Write-Host "[错误] 补丁应用失败！请检查 patches/voyager_deepseek.patch。" -ForegroundColor Red
+    exit 1
 }
+Write-Host "  ✓ 适配补丁应用成功！" -ForegroundColor Green
 
 # 3. 安装 Node.js (Mineflayer) 依赖
-Write-Host "`n[3/5] 正在安装 Mineflayer Node.js 依赖 (可能需要 1~3 分钟)..." -ForegroundColor Yellow
+Write-Host "`n[3/5] 正在安装 Mineflayer Node.js 依赖 (使用国内淘宝镜像加速)..." -ForegroundColor Yellow
 Push-Location "voyager/env/mineflayer"
-npm install
+npm install --registry=https://registry.npmmirror.com
+if ($LASTEXITCODE -ne 0) {
+    Pop-Location
+    Pop-Location
+    Write-Host "[错误] npm install 失败，请检查网络或 Node.js 环境！" -ForegroundColor Red
+    exit 1
+}
 Pop-Location
 Pop-Location
 Write-Host "  ✓ Node.js 依赖安装完成！" -ForegroundColor Green
 
 # 4. 创建 Python 虚拟环境并安装依赖
-Write-Host "`n[4/5] 正在创建 Python 虚拟环境 (venv) 并安装依赖..." -ForegroundColor Yellow
+Write-Host "`n[4/5] 正在创建 Python 虚拟环境 (venv) 并安装依赖 (清华源加速)..." -ForegroundColor Yellow
 if (-not (Test-Path "venv")) {
     python -m venv venv
 }
 & ".\venv\Scripts\python.exe" -m pip install --upgrade pip -i https://pypi.tuna.tsinghua.edu.cn/simple
-& ".\venv\Scripts\pip.exe" install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
-& ".\venv\Scripts\pip.exe" install -e ./Voyager -i https://pypi.tuna.tsinghua.edu.cn/simple
+& ".\venv\Scripts\python.exe" -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[错误] requirements.txt 依赖安装失败！" -ForegroundColor Red
+    exit 1
+}
+# 使用 --no-deps 避免 Voyager/setup.py 拉取旧版 chromadb==0.3.29 与 cchardet 引发冲突
+& ".\venv\Scripts\python.exe" -m pip install --no-deps -e ./Voyager
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[错误] 本地 Voyager 包注册失败！" -ForegroundColor Red
+    exit 1
+}
 Write-Host "  ✓ Python 虚拟环境配置完成！" -ForegroundColor Green
 
 # 5. 生成 .env 配置文件

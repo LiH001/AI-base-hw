@@ -104,17 +104,18 @@ cd AI-base-hw
 # 2. 克隆官方参考项目 Voyager 并应用 DeepSeek 适配补丁
 git clone https://github.com/MineDojo/Voyager.git
 cd Voyager
-git apply ../patches/voyager_deepseek.patch
+git checkout 55e45a880755d0c8c66ca7fb5fe7962ac8974f89
+git apply --ignore-space-change --ignore-whitespace ../patches/voyager_deepseek.patch
 
 # 3. 安装 Node.js (Mineflayer) 依赖
 cd voyager/env/mineflayer
-npm install
+npm install --registry=https://registry.npmmirror.com
 cd ../../..
 
-# 4. 创建 Python 虚拟环境并安装依赖
+# 4. 创建 Python 虚拟环境并安装依赖（--no-deps 避免安装原版冲突的 chromadb==0.3.29）
 python -m venv venv
-.\venv\Scripts\pip.exe install -r requirements.txt
-.\venv\Scripts\pip.exe install -e ./Voyager
+.\venv\Scripts\python.exe -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+.\venv\Scripts\python.exe -m pip install --no-deps -e ./Voyager
 ```
 
 ### 第二步：启动 Minecraft 1.19-Fabric 并配置 `.env`
